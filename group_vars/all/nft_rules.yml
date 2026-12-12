@@ -25,7 +25,6 @@ input_rules:
 
   # Log and drop all other traffic
   - log level info drop
-
 forward_rules:
 # Add your forward rules here
 
@@ -47,4 +46,3 @@ output_rules:
 
   # Log and drop all other traffic
   - log level info drop
-

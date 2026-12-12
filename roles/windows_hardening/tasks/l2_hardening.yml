@@ -1,0 +1,126 @@
+---
+# CIS Level 2 (High Security) Hardening Controls
+# Applied only when win_cis_level >= 2
+
+- name: "[L2] Enable LSA Protection (RunAsPPL)"
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+    name: RunAsPPL
+    data: 1
+    type: dword
+  when: win_enable_lsa_protection | bool
+  notify: Reboot Windows host if required and allowed
+  tags:
+    - cis_l2
+
+- name: "[L2] Disallow storage of domain credentials and restrict null session access"
+  ansible.windows.win_regedit:
+    path: "{{ item.path }}"
+    name: "{{ item.name }}"
+    data: 1
+    type: dword
+  loop:
+    - {path: "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa", name: "DisableDomainCreds"}
+    - {path: "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters", name: "RestrictNullSessAccess"}
+  tags:
+    - cis_l2
+
+- name: "[L2] Disable RDP Drive, COM, LPT, and PnP redirection"
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
+    name: "{{ item }}"
+    data: 1
+    type: dword
+  loop:
+    - fDisableCdm
+    - fDisableCcm
+    - fDisableLpt
+    - fDisablePNPRedir
+  when: win_disable_rdp_redirection | bool
+  tags:
+    - cis_l2
+
+- name: "[L2] Disallow local firewall and IPsec policy merge on Domain and Private profiles"
+  ansible.windows.win_regedit:
+    path: "HKLM:\\SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\{{ item.profile }}"
+    name: "{{ item.name }}"
+    data: 0
+    type: dword
+  loop:
+    - {profile: "DomainProfile", name: "AllowLocalPolicyMerge"}
+    - {profile: "DomainProfile", name: "AllowLocalIPsecPolicyMerge"}
+    - {profile: "PrivateProfile", name: "AllowLocalPolicyMerge"}
+    - {profile: "PrivateProfile", name: "AllowLocalIPsecPolicyMerge"}
+  tags:
+    - cis_l2
+
+- name: "[L2] Disable Windows Telemetry and Windows Error Reporting"
+  ansible.windows.win_regedit:
+    path: "{{ item.path }}"
+    name: "{{ item.name }}"
+    data: "{{ item.data }}"
+    type: dword
+  loop:
+    - {path: "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", name: "AllowTelemetry", data: 0}
+    - {path: "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting", name: "Disabled", data: 1}
+  tags:
+    - cis_l2
+
+- name: "[L2] Enable Virtualization-Based Security (VBS) and Credential Guard"
+  ansible.windows.win_regedit:
+    path: "{{ item.path }}"
+    name: "{{ item.name }}"
+    data: "{{ item.data }}"
+    type: dword
+  loop:
+    - {path: "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard", name: "EnableVirtualizationBasedSecurity", data: 1}
+    - {path: "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard", name: "RequirePlatformSecurityFeatures", data: 1}
+    - {path: "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa", name: "LsaCfgFlags", data: 1}
+  when: win_enable_vbs_credential_guard | bool
+  notify: Reboot Windows host if required and allowed
+  tags:
+    - cis_l2
+
+- name: "[L2] Configure Microsoft Defender Attack Surface Reduction (ASR) rules"
+  ansible.windows.win_powershell:
+    script: |
+      $asrIds = @(
+        "BE9BA2D9-53EA-4CDC-84E5-9B1EEEE46550", # Block executable content from email client and webmail
+        "D4F940AB-401B-4EFC-AADC-AD5F3C50688A", # Block Office apps from creating child processes
+        "3B576869-A4EC-4529-8536-B80A7769E899", # Block Office apps from creating executable content
+        "75668C1F-73B5-4CF0-BB93-3ECF5CB7CC84", # Block Office apps from injecting code into other processes
+        "D3E037E1-3EB8-44C8-A917-57927947596D", # Block JS/VBS from launching downloaded executable content
+        "5BEB7EFE-FD9A-4556-801D-275E5FFC04CC", # Block execution of potentially obfuscated scripts
+        "92E97FA1-2EDF-4476-BDD6-9DD0B4DDDC7B", # Block Win32 API calls from Office macros
+        "9E6C4E1F-7D60-472F-BA1A-A39EF669E4B2", # Block credential stealing from LSASS
+        "B2B3F03D-6A65-4F7B-A9C7-1C7EF74A9BA4"  # Block untrusted/unsigned processes running from USB
+      )
+      $actions = @("{{ win_asr_action }}") * $asrIds.Count
+      Set-MpPreference -AttackSurfaceReductionRules_Ids $asrIds -AttackSurfaceReductionRules_Actions $actions
+  when:
+    - win_enable_defender_hardening | bool
+    - win_enable_asr_rules | bool
+  changed_when: true
+  ignore_errors: true
+  tags:
+    - cis_l2
+
+- name: "[L2] Disable additional L2 Windows services"
+  ansible.windows.win_service:
+    name: "{{ item }}"
+    start_mode: disabled
+    state: stopped
+  loop: "{{ win_l2_disabled_services }}"
+  ignore_errors: true
+  tags:
+    - cis_l2
+
+- name: "[L2] Disable Print Spooler service when not a print server"
+  ansible.windows.win_service:
+    name: Spooler
+    start_mode: disabled
+    state: stopped
+  when: win_disable_print_spooler | bool
+  ignore_errors: true
+  tags:
+    - cis_l2

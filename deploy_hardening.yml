@@ -1,5 +1,5 @@
-- name: Configure common configuration
-  hosts: all
+- name: Configure common Linux CIS hardening
+  hosts: full
   gather_facts: true
   become: true
 

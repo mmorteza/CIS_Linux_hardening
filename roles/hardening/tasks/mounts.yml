@@ -3,69 +3,81 @@
     cmd: grep -E '\s/tmp\s' /etc/fstab
   register: fstab_tmp
   changed_when: false
-  failed_when: fstab_tmp.rc != 0
+  failed_when: false
 
 - name: Check if /tmp partition has nodev, nosuid, and noexec options
   shell:
-    cmd: cat /etc/fstab | grep "/tmp" | grep -E "nodev|noexec|nosuid"
+    cmd: grep -E '\s/tmp\s' /etc/fstab | grep -q 'nodev' && grep -E '\s/tmp\s' /etc/fstab | grep -q 'nosuid' && grep -E '\s/tmp\s' /etc/fstab | grep -q 'noexec'
   register: tmp_option_check
   changed_when: false
+  failed_when: false
+  when: fstab_tmp.rc == 0
 
 - name: Backup the /etc/fstab file
   copy:
     src: /etc/fstab
     dest: /etc/fstab.bak
-#when: tmp_option_check.rc == 1 or home_option_check.rc == 1
+    remote_src: true
 
 - name: Add nodev, nosuid, and noexec options to /tmp partition in /etc/fstab
   replace:
     path: /etc/fstab
     regexp: '^(\S+\s+/tmp\s+\S+\s+)(\S*)'
     replace: '\1\2,nodev,nosuid,noexec'
-  when: tmp_option_check.rc == 1
-  run_once: true
+  when:
+    - fstab_tmp.rc == 0
+    - tmp_option_check.rc != 0
 
 - name: Remount /tmp partition with new options
   shell:
     cmd: mount -o remount /tmp
-  when: tmp_option_check.rc == 1
+  when:
+    - fstab_tmp.rc == 0
+    - tmp_option_check.rc != 0
 
 - name: Verify /tmp is mounted with nodev, nosuid, and noexec options
-  shell: 
-    cmd: mount | grep 'on /tmp' | grep -E 'nodev|nosuid|noexec'
+  shell:
+    cmd: mount | grep 'on /tmp' | grep -q 'nodev' && mount | grep 'on /tmp' | grep -q 'nosuid' && mount | grep 'on /tmp' | grep -q 'noexec'
   register: tmp_mount_check
-  failed_when: tmp_mount_check.rc == 1
+  failed_when: tmp_mount_check.rc != 0
   changed_when: false
+  when: fstab_tmp.rc == 0
 
 - name: Check if /home partition exists in /etc/fstab
-  shell: 
+  shell:
     cmd: grep -E '\s/home\s' /etc/fstab
   register: fstab_home
   changed_when: false
-  failed_when: fstab_home.rc != 0
+  failed_when: false
 
 - name: Check if /home partition has nodev option
-  shell: 
+  shell:
     cmd: grep -E '\s/home\s.*nodev' /etc/fstab
   register: home_option_check
   changed_when: false
   failed_when: false
+  when: fstab_home.rc == 0
 
 - name: Add nodev option to /home partition in /etc/fstab
   replace:
     path: /etc/fstab
     regexp: '^(\S+\s+/home\s+\S+\s+)(\S*)'
     replace: '\1\2,nodev'
-  when: home_option_check.rc == 1
+  when:
+    - fstab_home.rc == 0
+    - home_option_check.rc != 0
 
 - name: Remount /home partition with new options
   shell:
     cmd: mount -o remount /home
-  when: home_option_check.rc == 1
+  when:
+    - fstab_home.rc == 0
+    - home_option_check.rc != 0
 
 - name: Verify /home is mounted with nodev option
   shell:
     cmd: mount | grep 'on /home' | grep -E 'nodev'
   register: home_mount_check
-  failed_when: home_mount_check.rc == 1
+  failed_when: home_mount_check.rc != 0
   changed_when: false
+  when: fstab_home.rc == 0

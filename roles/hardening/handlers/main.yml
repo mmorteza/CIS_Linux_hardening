@@ -26,10 +26,10 @@
     state: restarted
 
 - name: update-grub
-  shell: sudo grub-mkconfig -o /boot/grub/grub.cfg
+  shell: grub-mkconfig -o /boot/grub/grub.cfg
 
 - name: rhel-update-grub2
-  shell: sudo grub2-mkconfig -o /boot/grub2/grub.cfg
+  shell: grub2-mkconfig -o /boot/grub2/grub.cfg
 
 - name: Restart RSYSLOG
   service:

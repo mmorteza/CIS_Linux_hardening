@@ -1,0 +1,67 @@
+---
+# CIS Section 17: Advanced Audit Policy & Section 18: PowerShell / Process Auditing
+- name: Force Advanced Audit Policy to override legacy audit policy
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+    name: SCENoApplyLegacyAuditPolicy
+    data: 1
+    type: dword
+  tags:
+    - cis_audit
+
+- name: Configure CIS Advanced Audit Policy subcategories
+  ansible.windows.win_powershell:
+    script: |
+      $policies = @(
+        @{ Subcategory = "Credential Validation"; Success = "enable"; Failure = "enable" },
+        @{ Subcategory = "Application Group Management"; Success = "enable"; Failure = "enable" },
+        @{ Subcategory = "Security Group Management"; Success = "enable"; Failure = "enable" },
+        @{ Subcategory = "User Account Management"; Success = "enable"; Failure = "enable" },
+        @{ Subcategory = "PNP Activity"; Success = "enable"; Failure = "disable" },
+        @{ Subcategory = "Process Creation"; Success = "enable"; Failure = "disable" },
+        @{ Subcategory = "Account Lockout"; Success = "disable"; Failure = "enable" },
+        @{ Subcategory = "Group Membership"; Success = "enable"; Failure = "disable" },
+        @{ Subcategory = "Logoff"; Success = "enable"; Failure = "disable" },
+        @{ Subcategory = "Logon"; Success = "enable"; Failure = "enable" },
+        @{ Subcategory = "Other Logon/Logoff Events"; Success = "enable"; Failure = "enable" },
+        @{ Subcategory = "Special Logon"; Success = "enable"; Failure = "disable" },
+        @{ Subcategory = "Detailed File Share"; Success = "disable"; Failure = "enable" },
+        @{ Subcategory = "File Share"; Success = "enable"; Failure = "enable" },
+        @{ Subcategory = "Other Object Access Events"; Success = "enable"; Failure = "enable" },
+        @{ Subcategory = "Removable Storage"; Success = "enable"; Failure = "enable" },
+        @{ Subcategory = "Audit Policy Change"; Success = "enable"; Failure = "disable" },
+        @{ Subcategory = "Authentication Policy Change"; Success = "enable"; Failure = "disable" },
+        @{ Subcategory = "Authorization Policy Change"; Success = "enable"; Failure = "disable" },
+        @{ Subcategory = "Sensitive Privilege Use"; Success = "enable"; Failure = "enable" },
+        @{ Subcategory = "IPsec Driver"; Success = "enable"; Failure = "enable" },
+        @{ Subcategory = "Other System Events"; Success = "enable"; Failure = "enable" },
+        @{ Subcategory = "Security State Change"; Success = "enable"; Failure = "disable" },
+        @{ Subcategory = "Security System Extension"; Success = "enable"; Failure = "disable" },
+        @{ Subcategory = "System Integrity"; Success = "enable"; Failure = "enable"}
+      )
+      foreach ($p in $policies) {
+        auditpol /set /subcategory:"$($p.Subcategory)" /success:$($p.Success) /failure:$($p.Failure) | Out-Null}
+  changed_when: true
+  tags:
+    - cis_audit
+
+- name: Include command line in process creation events (Event ID 4688)
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Audit
+    name: ProcessCreationIncludeCmdLine_Enabled
+    data: 1
+    type: dword
+  tags:
+    - cis_audit
+
+- name: Enable PowerShell Script Block Logging and Module Logging
+  ansible.windows.win_regedit:
+    path: "{{ item.path }}"
+    name: "{{ item.name }}"
+    data: 1
+    type: dword
+  loop:
+    - {path: "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging", name: "EnableScriptBlockLogging"}
+    - {path: "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ModuleLogging", name: "EnableModuleLogging"}
+  tags:
+    - cis_audit

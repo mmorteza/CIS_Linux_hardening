@@ -6,7 +6,6 @@
   include_tasks: "{{ item }}"
   loop:
     - packages.yml
-    # - kernel
     - system-wide.yml
     - ntp.yml
     - ssh.yml

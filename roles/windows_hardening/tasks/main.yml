@@ -1,0 +1,29 @@
+---
+- name: Verify target OS is Windows Server 2022 or 2025
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_family'] == 'Windows'
+      - "'2022' in ansible_facts['os_name'] or '2025' in ansible_facts['os_name']"
+    fail_msg: "Unsupported Windows version: {{ ansible_facts['os_name'] | default('unknown') }}. Expected Windows Server 2022 or 2025."
+    quiet: true
+  tags:
+    - always
+
+- name: Include Windows CIS Level 1 hardening tasks
+  ansible.builtin.include_tasks: "{{ item }}"
+  loop:
+    - account_policies.yml
+    - security_options.yml
+    - audit_policy.yml
+    - firewall.yml
+    - services_and_protocols.yml
+    - rdp.yml
+    - defender.yml
+  tags:
+    - cis_l1
+
+- name: Include Windows CIS Level 2 hardening tasks
+  ansible.builtin.include_tasks: l2_hardening.yml
+  when: (win_cis_level | default(1) | int) >= 2
+  tags:
+    - cis_l2

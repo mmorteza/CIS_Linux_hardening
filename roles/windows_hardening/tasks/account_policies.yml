@@ -1,0 +1,36 @@
+---
+# CIS Section 1: Account Policies (Password Policy & Account Lockout Policy)
+- name: Configure CIS Password Policy
+  community.windows.win_security_policy:
+    section: System Access
+    key: "{{ item.key }}"
+    value: "{{ item.value }}"
+  loop:
+    - {key: "PasswordHistorySize", value: "{{ win_password_history_size }}"}
+    - {key: "MaximumPasswordAge", value: "{{ win_max_password_age }}"}
+    - {key: "MinimumPasswordAge", value: "{{ win_min_password_age }}"}
+    - {key: "MinimumPasswordLength", value: "{{ win_min_password_length }}"}
+    - {key: "PasswordComplexity", value: "{{ win_password_complexity }}"}
+    - {key: "ClearTextPassword", value: "{{ win_reversible_encryption }}"}
+  tags:
+    - cis_account_policy
+
+- name: Configure CIS Account Lockout Policy
+  community.windows.win_security_policy:
+    section: System Access
+    key: "{{ item.key }}"
+    value: "{{ item.value }}"
+  loop:
+    - {key: "LockoutBadCount", value: "{{ win_lockout_threshold }}"}
+    - {key: "LockoutDuration", value: "{{ win_lockout_duration }}"}
+    - {key: "ResetLockoutCount", value: "{{ win_lockout_reset_count }}"}
+  tags:
+    - cis_account_policy
+
+- name: Disable Guest account
+  community.windows.win_security_policy:
+    section: System Access
+    key: EnableGuestAccount
+    value: 0
+  tags:
+    - cis_account_policy

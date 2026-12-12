@@ -4,12 +4,14 @@
     state: present
   register: nft_installed
 
-- name: check if /etc/nft/nftables.d is exists nor create it
+- name: check if /etc/nft/nftables.d exists or create it
   file:
     path: /etc/nft/nftables.d/
     state: directory
     owner: root
     group: root
+  when:
+    - ansible_facts.os_family == "Debian"
 
 - name: Deploy nftables config files
   template:
@@ -18,6 +20,7 @@
     mode: '0644'
     owner: root
     group: root
+  notify: Restart nft
 
 - name: Deploy nftable rules For Debian
   template:

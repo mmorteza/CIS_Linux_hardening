@@ -39,7 +39,7 @@
     path: /etc/crontab
     mode: u-xs,g-xwrs,o-xwrt
   when:
-  - file_exists.stat is defined and file_exists.stat.exists
+    - file_exists.stat is defined and file_exists.stat.exists
   tags:
     - NIST-800-53-AC-6(1)
     - NIST-800-53-CM-6(a)
@@ -126,7 +126,7 @@
   file:
     path: /etc/group-
     mode: u-xs,g-xws,o-xwt
-  when: file_exists.st is defined and file_exists.stat.exists
+  when: file_exists.stat is defined and file_exists.stat.exists
   tags:
     - NIST-800-53-AC-6 (1)
     
@@ -184,9 +184,9 @@
     - ansible_virtualization_type not in ["docker", "lxc", "openvz", "podman", "container"]
     - file_exists.stat is defined and file_exists.stat.exists
   tags:
-  - NIST-800-171-3.4.5
-  - NIST-800-53-AC-6(1)
-  - NIST-800-53-CM-6(a)
+    - NIST-800-171-3.4.5
+    - NIST-800-53-AC-6(1)
+    - NIST-800-53-CM-6(a)
 
 - name: Ensure interactive local users are the owners of their respective initializationfiles
   ansible.builtin.shell:
@@ -201,19 +201,19 @@
   args:
     executable: /bin/bash
 
-- name: check grub-mkconfig permission on Debiab Dist to readonly
+- name: check grub-mkconfig permission on Debian Dist
   file:
     path: /usr/sbin/grub-mkconfig
-    mode: 0400
+    mode: '0700'
     owner: root
     group: root
   when:
     - ansible_facts.os_family == "Debian"
 
-- name: check grub-mkconfig permission on RHEL Dist to readonly
+- name: check grub-mkconfig permission on RHEL Dist
   file:
     path: /usr/sbin/grub2-mkconfig
-    mode: 0400
+    mode: '0700'
     owner: root
     group: root
   when:

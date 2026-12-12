@@ -1,0 +1,18 @@
+---
+# CIS Section 18: Microsoft Defender Antivirus Hardening
+- name: Enable Microsoft Defender Real-Time Protection, PUA, and Cloud Protection
+  ansible.windows.win_powershell:
+    script: |
+      Set-MpPreference -DisableRealtimeMonitoring $false
+      Set-MpPreference -DisableBehaviorMonitoring $false
+      Set-MpPreference -DisableIOAVProtection $false
+      Set-MpPreference -DisableScriptScanning $false
+      Set-MpPreference -PUAProtection Enabled
+      Set-MpPreference -MAPSReporting Advanced
+      Set-MpPreference -SubmitSamplesConsent SendSafeSamples
+      Set-MpPreference -EnableNetworkProtection Enabled
+  when: win_enable_defender_hardening | bool
+  changed_when: true
+  ignore_errors: true
+  tags:
+    - cis_defender

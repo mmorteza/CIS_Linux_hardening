@@ -9,21 +9,20 @@
   shell: authselect create-profile CIS_BNCH -b sssd
   when:
     - ansible_facts.os_family == "RedHat"
-    - "'CIS_BNCH' not in auth_current_profile"
+    - "'CIS_BNCH' not in auth_current_profile.stdout"
   ignore_errors: true
-  run_once: true
 
 - name: Select Custom authselect profile
   shell: authselect select custom/CIS_BNCH with-pwhistory with-faillock without-nullok with-mkhomedir --backup=PAM_CONFIG_BAK --force
   when:
     - ansible_facts.os_family == "RedHat"
-    - "'CIS_BNCH' not in auth_current_profile"
+    - "'CIS_BNCH' not in auth_current_profile.stdout"
 
 - name: apply authselsect changes
   ansible.builtin.shell: authselect apply-changes
   when:
     - ansible_facts.os_family == "RedHat"
-    - "'CIS_BNCH' not in auth_current_profile"
+    - "'CIS_BNCH' not in auth_current_profile.stdout"
   tags:
     - "NIST SP 800-53 Rev. 5: CM-1, CM-2, CM-6, CM-7, IA-5"
     - "pam_faillock(8)"
@@ -50,5 +49,4 @@
     owner: root
     backup: true
   when:
-    - '"libpam-runtime" in ansible_facts.packages'
     - ansible_facts.os_family == "RedHat"

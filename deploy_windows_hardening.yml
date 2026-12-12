@@ -1,0 +1,8 @@
+---
+- name: Configure Windows Server 2022/2025 CIS hardening
+  hosts: windows
+  gather_facts: true
+
+  roles:
+    - role: windows_hardening
+      tags: ['cis', 'windows', 'security']

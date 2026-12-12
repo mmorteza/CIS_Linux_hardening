@@ -8,7 +8,7 @@
     state: stopped
     masked: 'yes'
   with_items: '{{ systemd_disabled_sockets }}'
-  when: '"{{ item }}" in ansible_fatcs_services'
+  when: item in ansible_facts.services
   ignore_errors: true
   tags:
-  - NIST-800-53-CM-6(a)
+    - NIST-800-53-CM-6(a)

@@ -1,4 +1,5 @@
 passwords_users: [rocky]
+allowed_group: [rocky, sysadmin]
 audit_backlog: 'audit_backlog_limit=8192'
-cmdline1: 'selinux=1 enfored=1'
+cmdline1: 'selinux=1 enforcing=1'
 cmdline2: 'quiet audit=1'

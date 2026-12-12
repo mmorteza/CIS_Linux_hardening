@@ -70,3 +70,6 @@ journal_keepfree: '50M'
 #postfix mail agent related vars
 postfix_interface: 'loopback-only'
 postfix_inet: 'inet'
+
+passwords_users:
+  - sysadmin

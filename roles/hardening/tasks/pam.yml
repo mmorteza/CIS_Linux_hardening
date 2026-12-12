@@ -68,7 +68,7 @@
 
 - name: Run pam-auth-update command to update pwhistory notify
   shell:
-    cmd: pam-auth-update pwhistory
+    cmd: pam-auth-update --enable pwhistory
   when:
     - pwhistory_file is changed
     - ansible_facts.os_family == "Debian"

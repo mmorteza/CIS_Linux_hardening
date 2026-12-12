@@ -95,13 +95,13 @@ MaxStartups 10:30:60
 AllowGroups {{ allowed_group | join(' ') }}
 
 # no default banner path
-Banner /etc/issue
+Banner {{ banner | default('/etc/issue.net') }}
 
 # Allow client to pass locale environment variables
 AcceptEnv LANG LC_*
 
 # override default of no subsystems
-Subsystem       sftp    /usr/lib/openssh/sftp-server
+Subsystem       sftp    {{ '/usr/libexec/openssh/sftp-server' if ansible_facts.os_family == 'RedHat' else '/usr/lib/openssh/sftp-server' }}
 
 Match User {{ passwords_users | join(' ') }}
     PasswordAuthentication yes

@@ -1,0 +1,87 @@
+---
+# CIS Section 2 & 18: Security Options, UAC, NTLMv2, SMB Signing, LSA Protection
+- name: Configure Interactive Logon Legal Notice Banner
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+    name: "{{ item.name }}"
+    data: "{{ item.data }}"
+    type: string
+  loop:
+    - {name: "legalnoticecaption", data: "{{ win_legal_notice_caption }}"}
+    - {name: "legalnoticetext", data: "{{ win_legal_notice_text }}"}
+  tags:
+    - cis_security_options
+
+- name: Configure Interactive Logon & UAC hardening
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+    name: "{{ item.name }}"
+    data: "{{ item.data }}"
+    type: dword
+  loop:
+    - {name: "dontdisplaylastusername", data: 1}
+    - {name: "scforceoption", data: 0}
+    - {name: "ConsentPromptBehaviorAdmin", data: 2}
+    - {name: "ConsentPromptBehaviorUser", data: 0}
+    - {name: "EnableInstallerDetection", data: 1}
+    - {name: "EnableLUA", data: 1}
+    - {name: "EnableSecureUIAPaths", data: 1}
+    - {name: "EnableUIADesktopToggle", data: 0}
+    - {name: "EnableVirtualization", data: 1}
+    - {name: "FilterAdministratorToken", data: 1}
+    - {name: "PromptOnSecureDesktop", data: 1}
+    - {name: "ValidateAdminCodeSignatures", data: 1}
+  tags:
+    - cis_security_options
+    - cis_uac
+
+- name: Enforce NTLMv2 only and restrict anonymous access (LSA)
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+    name: "{{ item.name }}"
+    data: "{{ item.data }}"
+    type: dword
+  loop:
+    - {name: "LmCompatibilityLevel", data: 5}
+    - {name: "NoLMHash", data: 1}
+    - {name: "RestrictAnonymous", data: 1}
+    - {name: "RestrictAnonymousSAM", data: 1}
+    - {name: "EveryoneIncludesAnonymous", data: 0}
+    - {name: "LimitBlankPasswordUse", data: 1}
+  tags:
+    - cis_security_options
+
+- name: Disable WDigest plaintext credential caching
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\WDigest
+    name: UseLogonCredential
+    data: 0
+    type: dword
+  tags:
+    - cis_security_options
+
+- name: Enforce SMB signing on client and server
+  ansible.windows.win_regedit:
+    path: "{{ item.path }}"
+    name: "{{ item.name }}"
+    data: 1
+    type: dword
+  loop:
+    - {path: "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters", name: "RequireSecuritySignature"}
+    - {path: "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters", name: "EnableSecuritySignature"}
+    - {path: "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters", name: "RequireSecuritySignature"}
+    - {path: "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters", name: "EnableSecuritySignature"}
+  tags:
+    - cis_security_options
+
+- name: Disable AutoPlay and AutoRun
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer
+    name: "{{ item.name }}"
+    data: "{{ item.data }}"
+    type: dword
+  loop:
+    - {name: "NoDriveTypeAutoRun", data: 255}
+    - {name: "NoAutorun", data: 1}
+  tags:
+    - cis_security_options

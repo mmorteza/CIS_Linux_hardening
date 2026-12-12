@@ -1,0 +1,68 @@
+---
+# WinRM connection defaults (adjust transport/port/validation for your environment)
+ansible_connection: winrm
+ansible_port: 5986
+ansible_winrm_transport: ntlm
+ansible_winrm_server_cert_validation: ignore
+
+# Reboot control for changes that require a restart (TLS, SMBv1, LSA RunAsPPL, VBS)
+win_allow_reboot: false
+
+# CIS Benchmark Profile Level: 1 (L1 Member Server) or 2 (L1 + L2 High Security)
+win_cis_level: 1
+
+# CIS Section 1: Account Policies
+win_password_history_size: 24
+win_max_password_age: 365
+win_min_password_age: 1
+win_min_password_length: 14
+win_password_complexity: 1
+win_reversible_encryption: 0
+win_lockout_threshold: 5
+win_lockout_duration: 15
+win_lockout_reset_count: 15
+
+# CIS Section 2: Legal Notice Banner
+win_legal_notice_caption: "Authorized Access Only"
+win_legal_notice_text: >-
+  This is a Central Insurance Confidential Property.
+  Authorized uses only. All Activities are Monitored and Reported.
+  Abuse will Result in Prosecution.
+
+# CIS Section 2 & 18: Security Options & Protocols
+win_disable_smbv1: true
+win_disable_llmnr: true
+win_enforce_rdp_nla: true
+
+# CIS Level 2 (applied when win_cis_level >= 2)
+win_enable_lsa_protection: true
+win_disable_rdp_redirection: true
+win_enable_vbs_credential_guard: true
+win_enable_asr_rules: true
+win_asr_action: "Enabled"  # Use "AuditMode" to test before enforcing
+win_disable_print_spooler: true
+
+win_l2_disabled_services:
+  - DiagTrack
+  - WerSvc
+  - Fax
+
+# CIS Section 5: L1 Services to disable
+win_disabled_services:
+  - RemoteRegistry
+  - Browser
+  - WinHttpAutoProxySvc
+  - XblAuthManager
+  - XblGameSave
+  - XboxNetApiSvc
+  - WMPNetworkSvc
+  - bthserv
+  - MapsBroker
+  - lfsvc
+
+# CIS Section 9: Windows Defender Firewall
+win_firewall_log_max_size_kb: 16384
+win_firewall_log_path: "%SystemRoot%\\System32\\LogFiles\\Firewall\\pfirewall.log"
+
+# CIS Section 18: Windows Defender Antivirus
+win_enable_defender_hardening: true

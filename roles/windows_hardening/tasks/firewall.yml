@@ -1,0 +1,47 @@
+---
+# CIS Section 9: Windows Defender Firewall (Domain, Private, Public profiles)
+- name: Enable Windows Defender Firewall and default inbound block on all profiles
+  ansible.windows.win_regedit:
+    path: "HKLM:\\SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\{{ item.profile }}"
+    name: "{{ item.name }}"
+    data: "{{ item.data }}"
+    type: dword
+  loop:
+    - {profile: "DomainProfile", name: "EnableFirewall", data: 1}
+    - {profile: "DomainProfile", name: "DefaultInboundAction", data: 1}
+    - {profile: "DomainProfile", name: "DefaultOutboundAction", data: 0}
+    - {profile: "DomainProfile", name: "DisableNotifications", data: 1}
+    - {profile: "PrivateProfile", name: "EnableFirewall", data: 1}
+    - {profile: "PrivateProfile", name: "DefaultInboundAction", data: 1}
+    - {profile: "PrivateProfile", name: "DefaultOutboundAction", data: 0}
+    - {profile: "PrivateProfile", name: "DisableNotifications", data: 1}
+    - {profile: "PublicProfile", name: "EnableFirewall", data: 1}
+    - {profile: "PublicProfile", name: "DefaultInboundAction", data: 1}
+    - {profile: "PublicProfile", name: "DefaultOutboundAction", data: 0}
+    - {profile: "PublicProfile", name: "DisableNotifications", data: 1}
+    - {profile: "PublicProfile", name: "AllowLocalPolicyMerge", data: 0}
+    - {profile: "PublicProfile", name: "AllowLocalIPsecPolicyMerge", data: 0}
+  tags:
+    - cis_firewall
+
+- name: Configure Windows Firewall logging across all profiles
+  ansible.windows.win_regedit:
+    path: "HKLM:\\SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\{{ item.profile }}\\Logging"
+    name: "{{ item.name }}"
+    data: "{{ item.data }}"
+    type: "{{ item.type }}"
+  loop:
+    - {profile: "DomainProfile", name: "LogFilePath", data: "{{ win_firewall_log_path }}", type: "string"}
+    - {profile: "DomainProfile", name: "LogFileSize", data: "{{ win_firewall_log_max_size_kb }}", type: "dword"}
+    - {profile: "DomainProfile", name: "LogDroppedPackets", data: 1, type: "dword"}
+    - {profile: "DomainProfile", name: "LogSuccessfulConnections", data: 1, type: "dword"}
+    - {profile: "PrivateProfile", name: "LogFilePath", data: "{{ win_firewall_log_path }}", type: "string"}
+    - {profile: "PrivateProfile", name: "LogFileSize", data: "{{ win_firewall_log_max_size_kb }}", type: "dword"}
+    - {profile: "PrivateProfile", name: "LogDroppedPackets", data: 1, type: "dword"}
+    - {profile: "PrivateProfile", name: "LogSuccessfulConnections", data: 1, type: "dword"}
+    - {profile: "PublicProfile", name: "LogFilePath", data: "{{ win_firewall_log_path }}", type: "string"}
+    - {profile: "PublicProfile", name: "LogFileSize", data: "{{ win_firewall_log_max_size_kb }}", type: "dword"}
+    - {profile: "PublicProfile", name: "LogDroppedPackets", data: 1, type: "dword"}
+    - {profile: "PublicProfile", name: "LogSuccessfulConnections", data: 1, type: "dword"}
+  tags:
+    - cis_firewall

@@ -1,0 +1,6 @@
+---
+- name: Reboot Windows host if required and allowed
+  ansible.windows.win_reboot:
+    reboot_timeout: 600
+    msg: "Reboot initiated by Ansible CIS Windows hardening"
+  when: win_allow_reboot | default(false) | bool
