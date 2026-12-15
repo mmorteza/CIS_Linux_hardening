@@ -1,0 +1,6 @@
+passwords_users: [sysadmin]
+
+extra_kernel_params:
+  - name: "udf"
+    disable: true
+    blacklist: true
