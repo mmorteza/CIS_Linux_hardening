@@ -48,7 +48,7 @@ FallbackNTP: "ntp.ubuntu.org"
 # grub related vars
 grub_cmdline1: "audit=1 audit_backlog_limit=8192"
 grub_cmdline2: "apparmor=1 security=apparmor"
-grub_cmdline3: "ipv6.disable=1"
+# grub_cmdline3: "ipv6.disable=1"
 
 # password quality conf
 pam_password_deny: 5

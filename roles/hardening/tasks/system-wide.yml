@@ -41,7 +41,7 @@
     group: root
     mode: '0640'
 
-- name: configure modprobe to disable some modules
+- name: Disable and Blacklist CIS based kernel modules IN general
   ansible.builtin.template:
     src: modprobe-disable-modules.conf.j2
     dest: "/etc/modprobe.d/{{ item.name }}.conf"
@@ -49,6 +49,20 @@
     group: root
     mode: '0644'
   with_items: "{{ disabled_modules }}"
+  # loop: "{{ disabled_modules }}"
+  # loop_control:
+  #   loop_var: mod
+  tags:
+    - CIS_Benchmark
+
+- name: Disable and Blacklist CIS based kernel modules IN general
+  ansible.builtin.template:
+    src: modprobe-disable-modules.conf.j2
+    dest: "/etc/modprobe.d/{{ item.name }}.conf"
+    owner: root
+    group: root
+    mode: '0644'
+  with_items: "{{ dextra_kernel_params }}"
   # loop: "{{ disabled_modules }}"
   # loop_control:
   #   loop_var: mod

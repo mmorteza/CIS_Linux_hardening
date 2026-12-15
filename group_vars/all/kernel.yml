@@ -3,20 +3,20 @@ kernel_params:
     value: 2
   - name: "fs.suid_dumpable"
     value: 0
-  # - name: "net.ipv6.conf.all.accept_ra"
-  #   value: 0
-  # - name: "net.ipv6.conf.all.accept_redirects"
-  #   value: 0
-  # - name: "net.ipv6.conf.all.accept_source_route"
-  #   value: 0
-  # - name: "net.ipv6.conf.all.forwarding"
-  #   value: 0
-  # - name: "net.ipv6.conf.default.accept_ra"
-  #   value: 0
-  # - name: "net.ipv6.conf.default.accept_redirects"
-  #   value: 0
-  # - name: "net.ipv6.conf.default.accept_source_route"
-    # value: 0
+  - name: "net.ipv6.conf.all.accept_ra"
+    value: 0
+  - name: "net.ipv6.conf.all.accept_redirects"
+    value: 0
+  - name: "net.ipv6.conf.all.accept_source_route"
+    value: 0
+  - name: "net.ipv6.conf.all.forwarding"
+    value: 0
+  - name: "net.ipv6.conf.default.accept_ra"
+    value: 0
+  - name: "net.ipv6.conf.default.accept_redirects"
+    value: 0
+  - name: "net.ipv6.conf.default.accept_source_route"
+    value: 0
   - name: "net.ipv4.conf.all.accept_redirects"
     value: 0
   - name: "net.ipv4.conf.all.accept_source_route"

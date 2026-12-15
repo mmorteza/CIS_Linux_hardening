@@ -1,12 +1,9 @@
 ---
 input_rules:
-  # Block ipv6 traffice from looback
-  - ip6 saddr ::1 counter drop
-
   # Allow traffic to the loopback interface
   - iif "lo" accept
-  - ip saddr 127.0.0.0/8 counter packets 0 bytes 0 drop
-  - ip6 saddr ::1 counter packets 0 bytes 0 drop
+  - ip saddr 127.0.0.0/8 counter  drop
+  - ip6 saddr ::1 counter drop
 
   # Allow established and related connections
   - ip protocol tcp ct state established accept
